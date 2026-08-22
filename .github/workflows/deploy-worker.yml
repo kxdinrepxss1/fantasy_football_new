@@ -1,0 +1,64 @@
+name: Deploy Worker
+
+# Deploys the API to Cloudflare from GitHub rather than relying on Cloudflare's
+# own Git integration, which can silently stop firing on push and leaves no
+# obvious way to force a build from the dashboard.
+#
+# Runs on every push to main, and can be triggered by hand from the Actions tab
+# — which is the escape hatch when a deployment needs forcing.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/api/**'
+      - 'packages/core/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-worker.yml'
+  workflow_dispatch:
+
+concurrency:
+  # Two deploys racing would be publishing different bundles to the same Worker.
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Build from the repo root: the Worker imports @ff/core as a workspace,
+      # which will not resolve if the install happens inside apps/api.
+      - run: npm run build
+
+      - name: Publish to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --config apps/api/wrangler.toml
+
+      - name: Confirm the deploy is live
+        run: |
+          set -euo pipefail
+          url="${{ vars.WORKER_URL }}"
+          if [ -z "$url" ]; then
+            echo "WORKER_URL variable not set — skipping the post-deploy check."
+            exit 0
+          fi
+          echo "Checking $url/health"
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$url/health"
+          echo
+          # Not fatal: the database check can legitimately fail while the deploy
+          # itself succeeded, and that distinction is worth keeping visible.
+          echo "Checking $url/health/db"
+          curl -sS "$url/health/db" || true
+          echo
