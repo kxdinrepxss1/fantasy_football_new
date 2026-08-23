@@ -41,7 +41,7 @@ jobs:
           # Use the Supabase session pooler string here — see docs/DEPLOY.md for
           # why the direct connection usually will not work from CI.
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          SEASON: ${{ vars.SEASON || '2025' }}
+          SEASON: ${{ vars.SEASON || '2026' }}
         run: |
           if [ "${{ inputs.skip_sync }}" = "true" ]; then
             npm run refresh -- --skip-sync

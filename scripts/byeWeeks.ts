@@ -11,7 +11,11 @@
  * a null bye week as "plays every week".
  */
 export const NFL_BYE_WEEKS: Record<string, number> = {
-  // 2025 season byes. Replace each August when the schedule drops.
+  // !! STALE: these are the 2025 byes and the app now defaults to the 2026
+  // season. Replace them with the 2026 schedule before trusting waiver advice —
+  // a wrong bye week makes the recommender think a position is covered on a
+  // week it is not. Nothing else breaks; the engines treat a null bye as
+  // "plays every week".
   PIT: 5,
   CHI: 5,
   GB: 5,
