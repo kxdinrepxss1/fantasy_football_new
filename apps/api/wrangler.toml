@@ -17,7 +17,7 @@ command = "npm run build"
 # used to build invite and magic links, and it is the CORS allowlist default.
 APP_URL = "https://your-app.pages.dev"
 # ALLOWED_ORIGINS = "https://your-app.pages.dev,https://league.example.com"
-SEASON = "2025"
+SEASON = "2026"
 DEV_EMAIL_TO_CONSOLE = "0"
 
 # Hyperdrive pools Postgres connections in front of Supabase, which matters

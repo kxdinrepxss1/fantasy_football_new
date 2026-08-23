@@ -44,7 +44,7 @@ jobs:
           # only, and Supabase's direct endpoint is IPv6 unless you pay for the
           # IPv4 add-on, so the direct string times out here.
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          SEASON: ${{ vars.SEASON || '2025' }}
+          SEASON: ${{ vars.SEASON || '2026' }}
         run: |
           set -euo pipefail
           case "${{ inputs.job }}" in
