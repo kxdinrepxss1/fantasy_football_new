@@ -12,6 +12,20 @@ compatibility_flags = ["nodejs_compat"]
 [build]
 command = "npm run build"
 
+# Serve the React app from this same Worker rather than a separate Pages
+# project. One deployment instead of two, and — more usefully — the site and the
+# API share an origin, so there is no CORS to configure and no build-time API
+# URL to bake in. The web client already falls back to relative /api paths when
+# VITE_API_URL is unset.
+[assets]
+directory = "../web/dist"
+# Unmatched paths fall back to index.html so React Router owns client-side
+# routes: opening /leagues/<id>/trade directly has to serve the app, not 404.
+not_found_handling = "single-page-application"
+# Without this the SPA fallback would swallow API calls — an unmatched /api path
+# would return index.html instead of reaching the Worker.
+run_worker_first = ["/api/*", "/health", "/health/*"]
+
 [vars]
 # Set these to your deployed web app's origin before going live — APP_URL is
 # used to build invite and magic links, and it is the CORS allowlist default.
